@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Bir xat. Bir tabassum.</title>
+<meta name="claude:search" content="Shaxsiy tanishuv xati: konvert ochiladi, qo‘lyozma xat o‘qiladi, yulduzlar galaktikaga yig‘iladi va yurak shakliga aylanadi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b18;--glow:#0f2a4d;--paper:#efe3e0;--ink:#4a3b44;--blue:#2f6fd6;--blue2:#9cc3ff;--text:#e8f0ff;--font:'Caveat','Segoe Script','Bradley Hand',cursive;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 30%,var(--glow),var(--bg) 70%);color:var(--text);font-family:var(--font);font-size:20px;overflow:hidden}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px;text-align:center}
+.scr.on{display:flex}
+h1{font-weight:600;font-size:34px;margin:0}
+label{display:block;text-align:left;width:100%;font-size:18px;color:var(--blue2)}
+input[type=text],textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid #28406a;background:#0a1630;color:var(--text);font:inherit;font-size:20px}
+textarea{height:130px;resize:none}
+.form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;max-height:100%;overflow-y:auto}
+button{font:inherit;font-size:22px;color:#fff;background:linear-gradient(#5b95ee,var(--blue));border:0;border-radius:999px;padding:10px 28px;cursor:pointer}
+button.ghost{background:transparent;border:1px solid #3a5a92;color:var(--blue2);font-size:18px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.env{width:min(340px,86vw);aspect-ratio:1.5;background:linear-gradient(135deg,#e9dcd6,#cfc2bd);border-radius:12px;position:relative;box-shadow:0 20px 60px #000a}
+.env::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(to bottom right,transparent 49.5%,#0002 50%) ,linear-gradient(to bottom left,transparent 49.5%,#0002 50%);clip-path:polygon(0 0,100% 0,50% 58%)}
+.seal{position:absolute;left:50%;top:48%;width:66px;height:66px;margin:-33px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6aa4ff,#1d52b3);display:grid;place-items:center;box-shadow:0 4px 12px #0006;transition:transform .6s}
+.env .nm{position:absolute;bottom:14px;width:100%;text-align:center;color:var(--ink);font-size:26px}
+.env.open .seal{transform:scale(0);}
+.paper{width:min(400px,92vw);max-height:62vh;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:12px;padding:20px 22px;text-align:left;line-height:1.3;font-size:22px;box-shadow:0 20px 60px #000a}
+.paper h2{margin:0 0 8px;font-size:30px;font-weight:600}
+.paper p{margin:0 0 12px}
+.paper small{display:block;margin-bottom:10px;opacity:.7}
+#gal{position:absolute;inset:0;width:100%;height:100%}
+#cap{position:absolute;left:0;right:0;bottom:calc(10vh + env(safe-area-inset-bottom,0px));text-align:center;font-size:24px;padding:0 20px;transition:opacity .8s}
+#cap b{display:block;font-size:40px;font-weight:600;margin-bottom:4px}
+#end{position:absolute;left:0;right:0;bottom:calc(3vh + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;opacity:0;transition:opacity 1s;pointer-events:none}
+#end.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.seal{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="scr" id="s0">
+  <h1>Xat tayyorlash</h1>
+  <div class="form">
+    <label>Ism<input type="text" id="name" value="Nilufar" maxlength="30"></label>
+    <label>Xat matni (abzaclarni bo‘sh qator bilan ajrating)<textarea id="msg"></textarea></label>
+    <label>Rasm (ixtiyoriy)<input type="file" id="photo" accept="image/*"></label>
+    <button id="go">Xatni yaratish</button>
+  </div>
+</section>
+
+<section class="scr on" id="s1">
+  <div class="env" id="env"><div class="seal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.700-8 11-8 11z"/></svg></div><div class="nm" id="en"></div></div>
+  <button id="open">Xatni ochish</button>
+</section>
+
+<section class="scr" id="s2">
+  <div class="paper"><small id="to"></small><h2 id="hn"></h2><div id="body"></div></div>
+  <button id="more">Davomini ko‘rish</button>
+</section>
+
+<section class="scr" id="s3">
+  <canvas id="gal"></canvas>
+  <div id="cap"></div>
+  <div id="end"><button class="ghost" id="replay">Qayta ko‘rish</button></div>
+</section>
+
+<script>
+var DEF="Assalomu alaykum. Siz meni tanimaysiz, shuning uchun avval o‘zimni tanishtiray: ismim Akmal. Sizni Instagramda ko‘rib qoldim. Agar men o‘ylagan qiz bo‘lsangiz, sizni maktab paytidan bilaman.\n\nBu xat g‘alati tuyulishi mumkinligini tushunaman. Sizni bezovta qilishni istamayman, shuning uchun qisqa yozaman: menda yaxshi taassurot qoldirgansiz va tanishishni xohlardim.\n\nAgar tanishishni xohlamasangiz, hech xafa bo‘lmayman va boshqa yozmayman.\n\nAgar xohlasangiz, javobingizni kutaman. Vaqtingiz uchun rahmat.";
+document.getElementById('msg').value=DEF;
+var $=function(i){return document.getElementById(i)};
+var img=null,raf=0,state={};
+function show(n){for(var i=0;i<4;i++)$('s'+i).classList.toggle('on',i===n)}
+
+$('photo').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var im=new Image();im.onload=function(){img=im};im.src=URL.createObjectURL(f);
+};
+
+$('go').onclick=function(){
+  var n=$('name').value.trim()||'Do‘stim';
+  state.name=n;state.msg=$('msg').value.trim()||DEF;
+  $('en').textContent=n;$('env').classList.remove('open');
+  show(1);
+};
+$('open').onclick=function(){
+  $('env').classList.add('open');
+  setTimeout(function(){
+    $('to').textContent=state.name+', bu Siz uchun';
+    $('hn').textContent=state.name+' 🌊';
+    var b=$('body');b.textContent='';
+    state.msg.split(/\n\s*\n/).forEach(function(t){var p=document.createElement('p');p.textContent=t;b.appendChild(p)});
+    show(2);
+  },700);
+};
+$('more').onclick=function(){show(3);startGalaxy()};
+$('replay').onclick=startGalaxy;
+
+
+function startGalaxy(){
+  cancelAnimationFrame(raf);
+  var cv=$('gal'),dpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  var N=W<500?2200:3200,P=[],cx=W/2,cy=H*0.42,R=Math.min(W*0.46,H*0.3);
+  for(var i=0;i<N;i++){
+    var r=Math.pow(Math.random(),0.65)*R,arm=i%2;
+    P.push({x:Math.random()*W,y:Math.random()*H,r:r,a:r/R*3.2+arm*Math.PI+(Math.random()-0.5)*0.7,tx:0,ty:0,s:Math.random()*1.3+0.5});
+  }
+  var pts=photoPoints(N,W,H,cx,cy);
+  var cap=$('cap');cap.style.opacity=1;cap.textContent='Yulduzlar yig‘ilyapti...';
+  $('end').classList.remove('on');
+  var t0=performance.now(),phase=0;
+  function frame(now){
+    var t=(now-t0)/1000;
+    if(t>5&&phase===0){phase=1;cap.style.opacity=0;setTimeout(function(){
+      cap.innerHTML='';var b=document.createElement('b');b.textContent=state.name;
+      cap.appendChild(b);cap.appendChild(document.createTextNode('Bularning hammasi Siz uchun. 💙'));cap.style.opacity=1;},900);}
+    if(t>9&&phase===1){phase=2;$('end').classList.add('on')}
+    ctx.clearRect(0,0,W,H);
+    var k=phase===0?0.035:0.045;
+    for(var i=0;i<N;i++){
+      var p=P[i];
+      if(phase===0){var a=p.a+t*0.12;p.tx=cx+Math.cos(a)*p.r;p.ty=cy+Math.sin(a)*p.r*0.42;}
+      else{p.tx=pts[i][0];p.ty=pts[i][1];}
+      p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;
+      var core=phase===0?1-p.r/R:0.3;
+      ctx.fillStyle='rgba('+(190+core*65|0)+','+(215+core*40|0)+',255,'+(0.5+core*0.5)+')';
+      ctx.fillRect(p.x,p.y,p.s*(phase?1.3:1),p.s*(phase?1.3:1));
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+}
+
+function photoPoints(N,W,H,cx,cy){
+  var out=[],c=document.createElement('canvas'),g=c.getContext('2d'),cand=[];
+  if(img){
+    var w=130,h=Math.round(w*img.height/img.width);if(h>170){h=170;w=Math.round(h*img.width/img.height)}
+    c.width=w;c.height=h;g.drawImage(img,0,0,w,h);
+    var d=g.getImageData(0,0,w,h).data;
+    var sc=Math.min(W*0.78/w,H*0.52/h),ox=W/2-w*sc/2,oy=H*0.42-h*sc/2;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var j=(y*w+x)*4,l=(d[j]*0.3+d[j+1]*0.59+d[j+2]*0.11)/255;
+      if(Math.random()<Math.pow(l,1.4))cand.push([ox+x*sc,oy+y*sc]);
+    }
+  }
+  if(cand.length<200){
+    cand=[];var s=Math.min(W,H)*0.025;
+    for(var i=0;i<4000;i++){
+      var a=Math.random()*Math.PI*2,m=Math.sqrt(Math.random());
+      var hx=16*Math.pow(Math.sin(a),3),hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+      cand.push([cx+hx*s*m*1.4,cy-hy*s*m*1.4]);
+    }
+  }
+  for(var i=0;i<N;i++)out.push(cand[Math.floor(Math.random()*cand.length)]);
+  return out;
+}
+state.name='Durdonabonu';state.msg=DEF;$('en').textContent=state.name;
+</script>
+</body>
+</html>
